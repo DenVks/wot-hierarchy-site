@@ -623,6 +623,18 @@ function addPackToCombat(packId){
     if(firstClone) selectMon(firstClone.id);
   }
 }
+function addLinkedMonster(){
+  const url=new URL(location.href);
+  const templateId=url.searchParams.get('addMonster');
+  if(!templateId || !window.ANOMALY_MONSTERS?.some(monster=>monster.id===templateId))return false;
+  const monster=getMon(templateId);
+  if(!monster || !createClone(monster).length)return false;
+
+  // This link requests one copy. A reload resumes the saved scene.
+  url.searchParams.delete('addMonster');
+  history.replaceState(history.state,'',url);
+  return true;
+}
 function handlePackQuery(){
   const q=new URLSearchParams(location.search);
   const pack=q.get('pack');
@@ -1312,8 +1324,10 @@ document.addEventListener('keydown',e=>{
 // Initialize scene
 const hadSavedScene=initializeMonsterScene();
 buildSidebar();
-if(!hadSavedScene)handlePackQuery();
-if(!cur&&!hadSavedScene)selectMon(1);else renderFull();
+if(!addLinkedMonster()){
+  if(!hadSavedScene)handlePackQuery();
+  if(!cur&&!hadSavedScene)selectMon(1);else renderFull();
+}
 </script>
 <script src="assets/site-navigation.js?v=187"></script>
 </body>
